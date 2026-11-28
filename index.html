@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cifrado de Hill</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="chip chip-strong">Cifrado de Hill</span>
+    <span class="chip chip-center">Matriz 2 × 2 en ℤ₂₇</span>
+    <span class="chip"><i class="vivo" aria-hidden="true"></i>Sistema activo</span>
+</header>
+
+<main id="grafo" class="grafo">
+    <svg id="cables" class="cables" aria-hidden="true"></svg>
+
+    <div class="col">
+        <section class="node" aria-labelledby="n-clave">
+            <div class="node-head"><span class="n">N01</span><h2 id="n-clave">Matriz clave</h2><i class="port yellow out" id="po-clave"></i></div>
+            <fieldset class="matrix-box">
+                <legend class="visually-hidden">Matriz clave de 2 por 2</legend>
+                <div class="matrix">
+                    <span class="k-name" aria-hidden="true">K =</span>
+                    <div class="grid-matrix">
+                        <input type="number" id="k00" value="1" step="1" aria-label="Fila 1, columna 1">
+                        <input type="number" id="k01" value="2" step="1" aria-label="Fila 1, columna 2">
+                        <input type="number" id="k10" value="3" step="1" aria-label="Fila 2, columna 1">
+                        <input type="number" id="k11" value="5" step="1" aria-label="Fila 2, columna 2">
+                    </div>
+                </div>
+            </fieldset>
+            <p class="note">Enteros. El determinante no puede ser múltiplo de 3.</p>
+        </section>
+
+        <section class="node" aria-labelledby="n-msg">
+            <div class="node-head"><span class="n">N02</span><h2 id="n-msg">Mensaje</h2><i class="port yellow out" id="po-msg"></i></div>
+            <label for="mensaje" class="visually-hidden">Mensaje</label>
+            <input type="text" id="mensaje" placeholder="Escribe: HOLA o MAÑANA" autocomplete="off">
+            <p class="note">Solo letras. Las tildes se quitan y la Ñ se conserva.</p>
+        </section>
+    </div>
+
+    <section class="node node-hill" aria-labelledby="n-hill">
+        <div class="node-head"><span class="n">N03</span><h2 id="n-hill">Cifrado de Hill</h2></div>
+        <ul class="ports">
+            <li><i class="port yellow in" id="pi-hill-a"></i>clave</li>
+            <li><i class="port yellow in" id="pi-hill-b"></i>mensaje</li>
+            <li class="right"><i class="port red out" id="po-hill"></i>resultado</li>
+        </ul>
+        <div id="detCaja" class="det" data-estado="vacio">
+            <div class="det-fila"><span>det K (mod 27)</span><b id="detValor">—</b></div>
+            <div class="det-pista"><i id="detBarra"></i></div>
+            <p id="detEstado" class="det-estado"></p>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <div class="action-buttons">
+            <button type="button" id="btnCifrar" class="btn-cifrar">Cifrar</button>
+            <button type="button" id="btnDescifrar" class="btn-descifrar">Descifrar</button>
+        </div>
+    </section>
+
+    <section class="node node-res" aria-labelledby="n-res">
+        <div class="node-head"><i class="port red in" id="pi-res"></i><span class="n">N04</span><h2 id="n-res">Resultado</h2></div>
+        <div id="resultado" class="result" hidden>
+            <strong id="resTitulo"></strong>
+            <div id="resTexto" class="res-texto" aria-live="polite"></div>
+            <div id="resInfo" class="res-info"></div>
+            <details class="pasos-box" open>
+                <summary>Procedimiento paso a paso</summary>
+                <pre id="pasos" class="pasos"></pre>
+            </details>
+            <button type="button" id="btnCopiar" class="btn-copiar">Copiar resultado</button>
+        </div>
+        <p class="vacio">Cifra o descifra un mensaje y el resultado, con cada cálculo, aparecerá aquí.</p>
+    </section>
+
+    <section class="node node-esfera" aria-labelledby="n-esf">
+        <div class="node-head"><span class="n">N05</span><h2 id="n-esf">Esfera de dígitos</h2></div>
+        <div class="esfera-wrap visual-wrap" id="visualWrap">
+            <canvas id="esfera" class="visual-orb orb-canvas" aria-label="Orbe holográfico interactivo; arrastra para rotarlo"></canvas>
+            <img id="easterEgg" class="visual-easter" src="assets/juan.jpg" alt="Imagen sorpresa" hidden>
+        </div>
+        <div class="toolbar">
+            <button type="button" id="btnEspera" class="btn-espera" aria-pressed="false">
+                <svg class="ic ic-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+                <svg class="ic ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+                <span class="txt">Poner en espera</span>
+            </button>
+            <span id="esferaEstado" class="estado">En movimiento</span>
+        </div>
+    </section>
+</main>
+
+<footer class="dock" aria-label="Valor numérico de cada letra">
+    <ol class="alfabeto"><li><b>A</b>0</li><li><b>B</b>1</li><li><b>C</b>2</li><li><b>D</b>3</li><li><b>E</b>4</li><li><b>F</b>5</li><li><b>G</b>6</li><li><b>H</b>7</li><li><b>I</b>8</li><li><b>J</b>9</li><li><b>K</b>10</li><li><b>L</b>11</li><li><b>M</b>12</li><li><b>N</b>13</li><li><b>Ñ</b>14</li><li><b>O</b>15</li><li><b>P</b>16</li><li><b>Q</b>17</li><li><b>R</b>18</li><li><b>S</b>19</li><li><b>T</b>20</li><li><b>U</b>21</li><li><b>V</b>22</li><li><b>W</b>23</li><li><b>X</b>24</li><li><b>Y</b>25</li><li><b>Z</b>26</li></ol>
+</footer>
+
+<footer class="credits-footer">
+    <button type="button" id="btnCreditos" class="btn-creditos" aria-haspopup="dialog" aria-controls="dialogCreditos">
+        Créditos <span aria-hidden="true">↗</span>
+    </button>
+</footer>
+
+<dialog id="dialogCreditos" class="dialog-creditos" aria-labelledby="creditosTitulo">
+    <button type="button" id="cerrarCreditos" class="creditos-cerrar" aria-label="Cerrar créditos">×</button>
+    <span class="creditos-eyebrow">PROYECTO ACADÉMICO</span>
+    <h2 id="creditosTitulo">Créditos</h2>
+    <p class="creditos-intro">Desarrollado por</p>
+    <ul class="creditos-lista">
+        <li><strong>Ángel Gabriel Rico Araujo</strong><a href="mailto:angelrico034@ujgh.edu.ve">angelrico034@ujgh.edu.ve</a></li>
+        <li><strong>Jesús Alberto Viloria García</strong><a href="mailto:jesusviloria566@ujgh.edu.ve">jesusviloria566@ujgh.edu.ve</a></li>
+        <li><strong>Juan Diego Alvarado Leal</strong><a href="mailto:juanalvarado887@ujgh.edu.ve">juanalvarado887@ujgh.edu.ve</a></li>
+    </ul>
+    <p class="creditos-pie">Cifrado de Hill · Matriz 2 × 2 en ℤ₂₇</p>
+</dialog>
+
+<div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-t">
+    <h1 id="intro-t">Cifrado de Hill</h1>
+    <p>Matrices y aritmética modular en ℤ₂₇</p>
+    <div class="intro-visual visual-wrap" id="introVisualWrap">
+        <canvas id="esferaGrande" class="visual-orb orb-canvas" aria-label="Orbe holográfico interactivo; arrastra para rotarlo"></canvas>
+        <img id="easterEggIntro" class="visual-easter" src="assets/juan.jpg" alt="Imagen sorpresa" hidden>
+    </div>
+    <div class="intro-acciones">
+        <button type="button" id="btnEntrar" class="btn-cifrar btn-entrar">Entrar</button>
+        <button type="button" id="btnEsperaIntro" class="btn-espera" aria-pressed="false">
+            <svg class="ic ic-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+            <svg class="ic ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+            <span class="txt">Poner en espera</span>
+        </button>
+    </div>
+    <span id="esferaEstadoIntro" class="estado" aria-live="polite">En movimiento</span>
+</div>
+
+<script src="script.js" charset="UTF-8"></script>
+</body>
+</html>
